@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>💗</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  font-family: 'Pacifico', cursive;
+  background: linear-gradient(135deg, #2a001f, #5a003c, #ff6fae);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Glow */
+.glow {
+  text-shadow: 0 0 10px #ff9acb, 0 0 20px #ff6fae;
+}
+
+/* Envelope */
+.envelope {
+  width: 280px;
+  height: 180px;
+  background: #ff9acb;
+  position: relative;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 0 25px rgba(255, 111, 174, 0.6);
+}
+
+.envelope::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-left: 140px solid transparent;
+  border-right: 140px solid transparent;
+  border-top: 90px solid #ff6fae;
+  transform-origin: top;
+  transition: transform 0.8s;
+}
+
+.envelope.open::before {
+  transform: rotateX(180deg);
+}
+
+/* Card */
+.card {
+  display: none;
+  text-align: center;
+  color: white;
+  padding: 20px;
+}
+
+/* Buttons */
+.buttons {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+button {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  background: white;
+  color: black;
+  box-shadow: 0 0 20px #fff;
+  transition: transform 0.4s ease, opacity 0.4s ease;
+}
+
+button:hover {
+  transform: scale(1.1);
+}
+
+/* Floating hearts */
+.heart {
+  position: absolute;
+  font-size: 24px;
+  animation: floatUp 5s linear forwards;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(100vh) scale(0.5); opacity: 1; }
+  to { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+}
+
+/* Exploding hearts */
+.spark {
+  position: absolute;
+  font-size: 14px;
+  animation: spark 1s ease-out forwards;
+}
+
+@keyframes spark {
+  from { transform: scale(1); opacity: 1; }
+  to { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="envelope glow" onclick="openEnvelope()"></div>
+
+<div class="card" id="card">
+  <h2 class="glow">Will you be my Valentine?</h2>
+
+  <div class="buttons">
+    <button onclick="yesClicked()">Yes</button>
+    <button id="noBtn">No</button>
+  </div>
+</div>
+
+<script>
+function openEnvelope() {
+  document.querySelector(".envelope").classList.add("open");
+  setTimeout(() => {
+    document.querySelector(".envelope").style.display = "none";
+    document.getElementById("card").style.display = "block";
+  }, 700);
+}
+
+/* No button behavior */
+const noBtn = document.getElementById("noBtn");
+let noScale = 1;
+
+noBtn.addEventListener("mouseover", () => {
+  if (noScale > 0.2) {
+    noBtn.style.position = "absolute";
+    noBtn.style.left = Math.random() * 80 + "%";
+    noBtn.style.top = Math.random() * 80 + "%";
+  }
+});
+
+noBtn.addEventListener("click", () => {
+  noScale -= 0.2;
+  if (noScale <= 0) {
+    noBtn.style.opacity = "0";
+    setTimeout(() => noBtn.remove(), 400);
+  } else {
+    noBtn.style.transform = `scale(${noScale})`;
+  }
+});
+
+/* Yes clicked */
+function yesClicked() {
+  document.body.innerHTML = `
+    <h1 class="glow" style="text-align:center; padding:20px; color:white;">
+      🩵🩷 no was never an option 🩷🩵
+    </h1>
+  `;
+}
+
+/* Hearts + explosion */
+setInterval(() => {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerHTML = Math.random() > 0.5 ? "💗" : "💙";
+  heart.style.left = Math.random() * 100 + "vw";
+  document.body.appendChild(heart);
+
+  setTimeout(() => explodeHeart(heart), 3000);
+}, 200);
+
+function explodeHeart(heart) {
+  const rect = heart.getBoundingClientRect();
+  heart.remove();
+
+  for (let i = 0; i < 8; i++) {
+    const spark = document.createElement("div");
+    spark.className = "spark";
+    spark.innerHTML = Math.random() > 0.5 ? "💗" : "💙";
+    spark.style.left = rect.left + "px";
+    spark.style.top = rect.top + "px";
+    spark.style.setProperty("--x", (Math.random() * 100 - 50) + "px");
+    spark.style.setProperty("--y", (Math.random() * 100 - 50) + "px");
+    document.body.appendChild(spark);
+    setTimeout(() => spark.remove(), 1000);
+  }
+}
+</script>
+
+</body>
+</html>
